@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light dark">
+<title>QA Record — Frankly, Function Software</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%237c6aff'/><text x='50' y='68' text-anchor='middle' font-family='system-ui' font-weight='900' font-size='52' fill='white'>QA</text></svg>">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{--bg:#07080d;--bg2:#0d0f16;--card:#111420;--card2:#161a28;--border:#1c2033;--border2:#252a40;--text:#c8cad4;--dim:#8a8fb0;--bright:#eef0f6;--accent:#7c6aff;--accent2:#9d8cff;--aBg:rgba(124,106,255,.1);--green:#34d399;--gBg:rgba(52,211,153,.1);--cyan:#22d3ee;--cBg:rgba(34,211,238,.08);--amber:#fbbf24;--amBg:rgba(251,191,36,.1);--red:#f87171;--rBg:rgba(248,113,113,.08);--purple:#a78bfa;--pBg:rgba(167,139,250,.1);--sb:224px;}
+body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.6;display:flex;min-height:100vh;transition:background .3s,color .3s;}
+body.light{--bg:#f5f6fa;--bg2:#ffffff;--card:#ffffff;--card2:#f0f1f6;--border:#e2e4ed;--border2:#d0d3e0;--text:#3a3f54;--dim:#5f6488;--bright:#1a1d2e;--accent:#6550e8;--accent2:#5a45d6;--aBg:rgba(101,80,232,.08);--green:#0d9465;--gBg:rgba(13,148,101,.08);--cyan:#0882a0;--cBg:rgba(8,145,168,.06);--amber:#b07a06;--amBg:rgba(196,138,8,.08);--red:#d4453a;--rBg:rgba(212,69,58,.06);--purple:#7c5cc4;--pBg:rgba(124,92,196,.08);}
+body.light .sb{box-shadow:2px 0 12px rgba(0,0,0,.04);}
+body.light .card,body.light .stat,body.light .imp,body.light .mr,body.light details.how,body.light .pr{box-shadow:0 1px 3px rgba(0,0,0,.04);}
+
+/* SIDEBAR */
+.sb{position:fixed;top:0;left:0;bottom:0;width:var(--sb);background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;z-index:100;overflow-y:auto;}
+.sb-h{padding:28px 20px 20px;border-bottom:1px solid var(--border);}
+.sb-logo{font-size:20px;font-weight:900;letter-spacing:2.5px;text-transform:uppercase;color:var(--accent2);}
+.sb-row{display:flex;justify-content:space-between;align-items:center;margin-top:2px;}
+.sb-sub{font-size:10.5px;color:var(--dim);font-weight:500;}
+.tbtn{background:var(--card);border:1px solid var(--border);border-radius:6px;width:28px;height:28px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--dim);}
+.sb-nav{padding:14px 10px;flex:1;}
+.nl{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:8px;font-size:12.5px;font-weight:500;color:var(--dim);cursor:pointer;transition:all .2s;margin-bottom:2px;text-decoration:none;}
+.nl:hover{color:var(--text);background:var(--card);}
+.nl.a{color:var(--accent2);background:var(--aBg);}
+.ni{width:18px;text-align:center;font-size:13px;flex-shrink:0;}
+.sb-f{padding:14px 18px;border-top:1px solid var(--border);font-size:10px;color:var(--dim);line-height:1.5;}
+.hamburger{display:none;position:fixed;top:0;left:0;right:0;z-index:200;background:rgba(7,8,13,.8);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid var(--border);height:48px;align-items:center;padding:0 14px;}
+body.light .hamburger{background:rgba(245,246,250,.85);}
+.ham-btn{background:none;border:none;font-size:20px;color:var(--dim);cursor:pointer;padding:4px 8px;}
+.ham-title{font-size:12px;font-weight:700;color:var(--accent2);letter-spacing:2px;text-transform:uppercase;margin-left:10px;flex:1;}
+.sb-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:99;}
+
+/* LAYOUT */
+main{margin-left:var(--sb);flex:1;display:flex;justify-content:center;min-width:0;}
+section{display:none;padding:48px 48px 64px;width:100%;max-width:980px;}
+section.a{display:block;}
+.badge{display:inline-flex;padding:5px 12px;border-radius:20px;font-size:10px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:16px;background:var(--aBg);color:var(--accent2);}
+h1{font-size:36px;font-weight:900;color:var(--bright);line-height:1.15;margin-bottom:8px;letter-spacing:-.5px;}
+.sub{font-size:15px;font-weight:600;color:var(--accent2);margin-bottom:16px;}
+.sum{font-size:15px;color:var(--text);line-height:1.75;margin-bottom:28px;max-width:74ch;}
+.sum strong{color:var(--bright);}
+h2{font-size:19px;font-weight:700;color:var(--bright);margin:40px 0 14px;}
+h3{font-size:14px;font-weight:700;color:var(--bright);margin:24px 0 10px;}
+p{font-size:14px;margin-bottom:14px;max-width:76ch;}
+ul.plain{list-style:none;margin:0 0 14px;}
+ul.plain li{font-size:13px;padding:4px 0 4px 18px;position:relative;color:var(--text);}
+ul.plain li::before{content:'→';position:absolute;left:0;color:var(--accent2);font-size:11px;top:6px;}
+ol.steps{counter-reset:s;list-style:none;margin:16px 0 20px;display:grid;gap:8px;}
+ol.steps li{counter-increment:s;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:12px 14px 12px 50px;position:relative;font-size:13.5px;}
+ol.steps li::before{content:counter(s);position:absolute;left:14px;top:11px;width:24px;height:24px;border-radius:50%;background:var(--aBg);color:var(--accent2);font-weight:800;font-size:12px;display:flex;align-items:center;justify-content:center;}
+ol.steps li strong{color:var(--bright);}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.86em;background:var(--card2);padding:.08em .35em;border-radius:4px;color:var(--bright);}
+sup a{color:var(--accent2);text-decoration:none;font-weight:700;font-size:10px;margin-left:1px;}
+.lbl{display:inline-block;padding:3px 8px;border-radius:5px;font-size:9.5px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;}
+.lnk{color:var(--accent2);cursor:pointer;}
+
+/* STATS */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:8px 0 28px;}
+.stat{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:20px 16px;position:relative;overflow:hidden;}
+.stat::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--c,var(--accent));}
+.sn{font-size:32px;font-weight:800;line-height:1;margin-bottom:8px;color:var(--c,var(--accent));font-variant-numeric:tabular-nums;}
+.sl{font-size:12.5px;color:var(--bright);font-weight:600;line-height:1.35;}
+.sx{font-size:11px;color:var(--dim);margin-top:4px;line-height:1.4;}
+
+/* IMPACT CARDS */
+.impg{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:8px 0 20px;}
+.imp{background:var(--card);border:1px solid var(--border);border-left:4px solid var(--c,var(--accent));border-radius:0 12px 12px 0;padding:18px 20px;}
+.imp-k{font-size:10px;font-weight:700;letter-spacing:1.3px;text-transform:uppercase;color:var(--c,var(--accent));margin-bottom:6px;}
+.imp-n{font-size:24px;font-weight:800;color:var(--bright);line-height:1.15;margin-bottom:6px;font-variant-numeric:tabular-nums;}
+.imp-n small{font-size:13px;font-weight:600;color:var(--dim);}
+.imp-d{font-size:13px;color:var(--text);line-height:1.6;}
+
+/* PROBLEMS */
+.prs{display:grid;gap:12px;margin:12px 0 20px;}
+.pr{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px 20px;}
+.pr-h{display:flex;align-items:baseline;gap:10px;margin-bottom:10px;}
+.pr-n{font-size:11px;font-weight:800;color:var(--accent2);background:var(--aBg);border-radius:6px;padding:2px 8px;flex-shrink:0;}
+.pr-t{font-size:15px;font-weight:700;color:var(--bright);line-height:1.35;}
+.pr-g{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}
+.pr-g div{font-size:12.5px;color:var(--text);line-height:1.6;}
+.pr-g b{display:block;font-size:9.5px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;margin-bottom:4px;}
+.pr-g .p b{color:var(--red);} .pr-g .s b{color:var(--accent2);} .pr-g .r b{color:var(--green);}
+
+/* CARDS */
+.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:14px 0;}
+.c3{grid-template-columns:repeat(3,1fr);}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px;}
+.ct{font-size:13.5px;font-weight:700;color:var(--bright);margin-bottom:6px;}
+.cd{font-size:12.5px;color:var(--dim);line-height:1.65;}
+.cd strong{color:var(--text);}
+.hero-note{background:var(--aBg);border:1px solid var(--accent);border-radius:12px;padding:18px 20px;margin:0 0 24px;}
+.hero-note .ct{color:var(--accent2);font-size:14px;}
+.hero-note .cd{color:var(--text);font-size:13.5px;}
+
+/* DETAILS */
+details.how{background:var(--card);border:1px solid var(--border);border-radius:12px;margin:18px 0;}
+details.how>summary{list-style:none;cursor:pointer;padding:14px 18px;display:flex;align-items:center;gap:10px;font-size:13px;font-weight:700;color:var(--bright);}
+details.how>summary::-webkit-details-marker{display:none;}
+details.how>summary::before{content:'⚙';display:inline-flex;width:24px;height:24px;border-radius:6px;background:var(--aBg);color:var(--accent2);align-items:center;justify-content:center;font-size:12px;flex-shrink:0;}
+details.how>summary::after{content:'▾';margin-left:auto;color:var(--dim);transition:transform .2s;}
+details.how[open]>summary::after{transform:rotate(180deg);}
+.hb{padding:2px 18px 18px;border-top:1px solid var(--border);}
+.hb p,.hb li{font-size:13px;}
+
+/* METRIC ROWS */
+.mrs{display:grid;gap:8px;margin:10px 0 18px;}
+.mr{display:grid;grid-template-columns:150px 1fr;gap:4px 18px;align-items:baseline;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:12px 16px;}
+.mr b{font-size:22px;font-weight:800;color:var(--bright);font-variant-numeric:tabular-nums;line-height:1.2;}
+.mr b small{font-size:12px;color:var(--dim);font-weight:600;}
+.mr .ml{font-size:13.5px;font-weight:600;color:var(--bright);}
+.mr .mn{grid-column:2;font-size:12px;color:var(--dim);line-height:1.5;}
+
+/* TABLE */
+.tw{overflow-x:auto;border:1px solid var(--border);border-radius:12px;background:var(--card);margin:12px 0 18px;}
+table{border-collapse:collapse;width:100%;font-size:12.5px;}
+th{text-align:left;font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--dim);padding:10px 14px;border-bottom:1px solid var(--border2);background:var(--card2);}
+td{padding:10px 14px;border-bottom:1px solid var(--border);vertical-align:top;line-height:1.55;}
+tr:last-child td{border-bottom:0;}
+td:first-child{font-weight:700;color:var(--bright);white-space:nowrap;}
+
+/* TIMELINE */
+.tl{position:relative;margin:20px 0 10px;padding-left:28px;}
+.tl::before{content:'';position:absolute;left:8px;top:6px;bottom:6px;width:2px;background:var(--border2);}
+.te{position:relative;margin-bottom:16px;}
+.te::before{content:'';position:absolute;left:-26px;top:5px;width:14px;height:14px;border-radius:50%;background:var(--bg);border:3px solid var(--c,var(--accent));}
+.td{font-size:10.5px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--c,var(--accent));margin-bottom:4px;}
+.te .card{padding:14px 16px;}
+.sep{margin-top:12px;border:1px dashed var(--border2);border-radius:10px;padding:12px 14px;background:var(--card2);}
+.sep-h{font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--dim);margin-bottom:8px;}
+.mini{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;}
+.mini div{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:8px 10px;}
+.mini b{display:block;font-size:18px;font-weight:800;color:var(--bright);line-height:1.1;}
+.mini span{font-size:10.5px;color:var(--dim);}
+.bars{display:grid;gap:8px;margin-top:10px;}
+.bar-r{display:flex;justify-content:space-between;font-size:11.5px;margin-bottom:3px;}
+.bar-t{height:7px;background:var(--border);border-radius:4px;overflow:hidden;}
+.bar-t i{display:block;height:100%;border-radius:4px;}
+
+/* PROOF */
+.pc{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0 18px;}
+.pcx{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px;}
+.pcx.ok{border-color:var(--green);background:var(--gBg);}
+.pcx .ct{display:flex;align-items:center;gap:8px;}
+
+/* ROADMAP */
+.rmg{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0;}
+.rm{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:20px;position:relative;overflow:hidden;}
+.rm::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--c,var(--accent));}
+.rmp{font-size:9.5px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;margin-bottom:8px;color:var(--c,var(--accent));}
+.rmt{font-size:14px;font-weight:700;color:var(--bright);margin-bottom:10px;}
+
+/* CHARTS */
+:root{--ch1:#8a76f0;--ch2:#c08a10;--ch3:#1a9db5;--ch4:#cf6f8f;--sq1:#2fbf8a;--sq2:#1d7f5d;--sq3:#3a4058;--rd1:#f08a80;--rd2:#7a3a36;}
+body.light{--ch1:#6550e8;--ch2:#b07a06;--ch3:#0882a0;--ch4:#7c5cc4;--sq1:#0d7a52;--sq2:#6cc7a3;--sq3:#d0d3e0;--rd1:#c23b31;--rd2:#f0b4ae;}
+.dg{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 28px;}
+.dc{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px 20px;min-width:0;}
+.dct{font-size:11px;font-weight:700;color:var(--dim);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px;}
+.dcs{font-size:12px;color:var(--dim);margin-bottom:14px;}
+.donut-w{display:flex;align-items:center;gap:20px;}
+.donut-w svg{flex-shrink:0;}
+.lg{display:grid;gap:8px;font-size:12.5px;}
+.lg div{display:flex;align-items:baseline;gap:8px;}
+.lg i{width:10px;height:10px;border-radius:3px;flex-shrink:0;transform:translateY(1px);}
+.lg b{color:var(--bright);font-variant-numeric:tabular-nums;}
+.sbar{display:flex;height:28px;gap:2px;border-radius:6px;overflow:hidden;margin:6px 0 10px;}
+.sbar span{display:block;height:100%;cursor:default;}
+.bc{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;align-items:end;height:190px;padding:0 4px;border-bottom:1px solid var(--border2);}
+.bc .col{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:6px;}
+.bc .v{font-size:13px;font-weight:800;color:var(--bright);font-variant-numeric:tabular-nums;}
+.bc .v small{display:block;font-size:10.5px;font-weight:500;color:var(--dim);text-align:center;}
+.bc .bar{width:56%;max-width:90px;background:var(--ch1);border-radius:4px 4px 0 0;min-height:3px;}
+.bcl{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:8px;font-size:11.5px;color:var(--dim);text-align:center;}
+.hb2{display:grid;grid-template-columns:70px 1fr 48px;gap:6px 10px;align-items:center;font-size:12.5px;}
+.hb2 .t{height:14px;background:var(--card2);border-radius:0 4px 4px 0;}
+.hb2 .t i{display:block;height:100%;border-radius:0 4px 4px 0;}
+.hb2 .n{font-weight:700;color:var(--bright);text-align:right;font-variant-numeric:tabular-nums;}
+.hb2 .k{color:var(--text);font-weight:600;}
+#tip{position:fixed;z-index:500;pointer-events:none;background:var(--bright);color:var(--bg2);font-size:12px;font-weight:500;line-height:1.45;padding:7px 10px;border-radius:7px;max-width:260px;opacity:0;transition:opacity .12s;box-shadow:0 6px 20px rgba(0,0,0,.18);}
+[data-tip]{cursor:default;}
+/* FLOW */
+.flow{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:18px 0 12px;position:relative;}
+.fs{background:var(--card);border:2px solid var(--border);border-radius:12px;padding:14px 12px;cursor:pointer;text-align:left;font:inherit;color:var(--dim);transition:all .2s;position:relative;}
+.fs:hover{border-color:var(--border2);color:var(--text);transform:translateY(-2px);}
+.fs.sel{border-color:var(--accent);background:var(--aBg);color:var(--accent2);transform:translateY(-2px);}
+.fs .fn2{display:inline-flex;width:24px;height:24px;border-radius:50%;background:var(--aBg);color:var(--accent2);font-weight:800;font-size:12px;align-items:center;justify-content:center;margin-bottom:8px;}
+.fs.sel .fn2{background:var(--accent);color:#fff;}
+.fs .ft{display:block;font-size:12.5px;font-weight:700;color:var(--bright);line-height:1.3;}
+.fs:not(:last-child)::after{content:'→';position:absolute;right:-9px;top:50%;transform:translateY(-50%);color:var(--border2);font-size:12px;z-index:1;}
+.fdp{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:20px;margin-bottom:18px;display:grid;grid-template-columns:1fr 1fr;gap:20px;}
+.fdp h4{font-size:10px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;margin-bottom:8px;padding-bottom:6px;border-bottom:1px solid var(--border);}
+.fdp .sys h4{color:var(--cyan);} .fdp .me h4{color:var(--green);}
+.fdp p{font-size:13px;color:var(--text);margin:0;}
+/* PYRAMID */
+.pw{display:flex;gap:22px;align-items:flex-start;margin:18px 0 24px;}
+.ps{flex:0 0 380px;}
+.ps svg{width:100%;height:auto;display:block;}
+.ps g{cursor:pointer;outline:none;}
+.ps g polygon{transition:filter .2s,opacity .2s;}
+.ps g:hover polygon,.ps g:focus polygon{filter:brightness(1.12);}
+.ps g.sel polygon{stroke:var(--bright);stroke-width:2.5;}
+.ps text{pointer-events:none;}
+.pi{flex:1;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:22px;min-height:260px;}
+.pit{font-size:18px;font-weight:800;color:var(--bright);margin-bottom:2px;}
+.pio{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:1.2px;margin-bottom:12px;}
+.pin{font-size:30px;font-weight:800;line-height:1;margin:4px 0 12px;font-variant-numeric:tabular-nums;}
+.pin small{font-size:12px;color:var(--dim);font-weight:600;}
+.pid{font-size:13px;color:var(--text);line-height:1.7;}
+.pih{font-size:11.5px;color:var(--dim);margin-top:14px;}
+@media(max-width:900px){.pw{flex-direction:column;}.ps{flex:none;width:100%;max-width:420px;margin:0 auto;}.pi{min-height:auto;}}
+@media(max-width:768px){
+  .dg{grid-template-columns:1fr;}
+  .flow{grid-template-columns:1fr;gap:6px;}
+  .fs{display:flex;align-items:center;gap:10px;padding:10px 12px;}
+  .fs .fn2{margin:0;flex-shrink:0;}
+  .fs:not(:last-child)::after{display:none;}
+  .fdp{grid-template-columns:1fr;gap:14px;}
+  .bc{height:160px;gap:8px;} .bcl{gap:8px;}
+  .donut-w{gap:14px;}
+}
+@media print{.flow .fs{transform:none;}}
+
+/* NOTES */
+.fn{list-style:none;counter-reset:f;display:grid;gap:8px;margin:12px 0 18px;}
+.fn li{counter-increment:f;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:12px 14px 12px 46px;position:relative;font-size:13px;scroll-margin-top:70px;}
+.fn li::before{content:counter(f);position:absolute;left:14px;top:12px;width:22px;height:22px;border-radius:50%;background:var(--aBg);color:var(--accent2);font-weight:800;font-size:11px;display:flex;align-items:center;justify-content:center;}
+.fn li.hl{border-color:var(--accent);}
+
+.next{display:flex;justify-content:flex-end;margin-top:36px;}
+.next a{font-size:12.5px;font-weight:600;color:var(--accent2);text-decoration:none;padding:8px 14px;background:var(--aBg);border-radius:8px;cursor:pointer;}
+
+*::-webkit-scrollbar{width:6px;height:6px;}
+*::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px;}
+*{scrollbar-width:thin;scrollbar-color:var(--border2) transparent;}
+a:focus-visible,summary:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+
+@media(max-width:900px){
+  .stats{grid-template-columns:repeat(2,1fr);}
+  .c3,.pc,.rmg{grid-template-columns:1fr 1fr;}
+  .pr-g{grid-template-columns:1fr;gap:10px;}
+}
+@media(max-width:768px){
+  :root{--sb:0px;}
+  .hamburger{display:flex;}
+  .sb{transform:translateX(-100%);transition:transform .3s ease;z-index:101;width:240px;padding-top:48px;}
+  .sb.open{transform:translateX(0);}
+  .sb-overlay.open{display:block;}
+  section{padding:68px 16px 44px;}
+  h1{font-size:26px;}
+  .sum{font-size:14.5px;}
+  h2{font-size:17px;margin:30px 0 12px;}
+  .stats{gap:8px;}
+  .stat{padding:14px 12px;}
+  .sn{font-size:24px;}
+  .impg,.cards,.c3,.pc,.rmg{grid-template-columns:1fr;}
+  .mr{grid-template-columns:1fr;}
+  .mr .mn{grid-column:1;}
+  .mini{grid-template-columns:repeat(2,1fr);}
+  td:first-child{white-space:normal;}
+}
+@media print{
+  .sb,.hamburger,.sb-overlay,.next{display:none!important;}
+  main{margin:0;}
+  section{display:block!important;padding:24px 0;page-break-after:always;}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;}}
+</style>
+</head>
+<body class="light">
+
+<div class="hamburger">
+  <button class="ham-btn" id="menuBtn" onclick="toggleMenu()" aria-label="Open menu">☰</button>
+  <span class="ham-title">QA Record</span>
+  <button class="tbtn" onclick="toggleTheme()" aria-label="Toggle light or dark theme" data-theme-btn>☾</button>
+</div>
+<div class="sb-overlay" id="sbOverlay" onclick="toggleMenu()"></div>
+
+<aside class="sb" id="sidebar">
+  <div class="sb-h">
+    <div class="sb-logo">QA Record</div>
+    <div class="sb-row">
+      <div class="sb-sub">Frankly · Function Software</div>
+      <button class="tbtn" onclick="toggleTheme()" aria-label="Toggle light or dark theme" title="Toggle light/dark theme" data-theme-btn>☾</button>
+    </div>
+  </div>
+  <nav class="sb-nav">
+    <a class="nl a" href="#overview" data-s="overview"><span class="ni">◎</span>Overview</a>
+    <a class="nl" href="#impact" data-s="impact"><span class="ni">◆</span>Business Impact</a>
+    <a class="nl" href="#role" data-s="role"><span class="ni">◉</span>My Role</a>
+    <a class="nl" href="#timeline" data-s="timeline"><span class="ni">▸</span>Timeline</a>
+    <a class="nl" href="#problems" data-s="problems"><span class="ni">✓</span>Problems Solved</a>
+    <a class="nl" href="#how" data-s="how"><span class="ni">⟳</span>How It Works</a>
+    <a class="nl" href="#ci" data-s="ci"><span class="ni">⚙</span>CI &amp; Testing</a>
+    <a class="nl" href="#numbers" data-s="numbers"><span class="ni">▦</span>Impact Numbers</a>
+    <a class="nl" href="#inside" data-s="inside"><span class="ni">◈</span>Inside the System</a>
+    <a class="nl" href="#shift" data-s="shift"><span class="ni">◷</span>A Typical Shift</a>
+    <a class="nl" href="#roadmap" data-s="roadmap"><span class="ni">→</span>Roadmap</a>
+    <a class="nl" href="#method" data-s="method"><span class="ni">¶</span>Methodology</a>
+  </nav>
+  <div class="sb-f">A record of QA work from February 2026 to the Frankly launch. Frankly figures as of 3 December 2026.</div>
+</aside>
+
+<main>
+
+<!-- ═══ OVERVIEW ═══ -->
+<section id="overview" class="a">
+  <div class="badge">◎ Overview</div>
+  <h1>Frankly QA, February to December 2026.</h1>
+  <div class="sub">A record of the work as of the Frankly launch · Matt, Frankly QA Lead, Function Software</div>
+  <div class="sum">Function Software has three products: Function Point, Frankly and FunctionFox. I joined in February 2026 as an analyst, expecting to contribute to an established QA system. The innovation team I joined had no QA process, no tests and no documentation, and Function Point's QA didn't cover its work. Since then I have built two complete QA systems from scratch. The first covered the innovation team's work. The second covers Frankly, which launched on 16 November 2026 and where I'm the QA lead. Development on Frankly is accelerated by AI, so I designed and built an AI-powered system that accelerates my own QA work enough to keep pace. <strong>I direct it, review its output and remain the judgement layer over everything it produces.</strong></div>
+
+  <div class="stats">
+    <div class="stat" style="--c:var(--accent)"><div class="sn">4,691</div><div class="sl">Live Frankly tests</div><div class="sx">Only 46 manual, about 99% automated<sup><a href="#n-count">1</a></sup></div></div>
+    <div class="stat" style="--c:var(--red)"><div class="sn">449</div><div class="sl">Frankly bugs found and filed</div><div class="sx">65 high priority (6 P1 critical, 59 P2) · 348 fixed<sup><a href="#n-bugs">2</a></sup></div></div>
+    <div class="stat" style="--c:var(--cyan)"><div class="sn">4,376</div><div class="sl">QA pull requests merged</div><div class="sx">In the Frankly QA repo since 20 May 2026</div></div>
+    <div class="stat" style="--c:var(--green)"><div class="sn">461</div><div class="sl">Pull requests merged into the Frankly product itself</div><div class="sx">Mostly unit-test expansion, plus seed data, CI and architecture<sup><a href="#n-prs">3</a></sup></div></div>
+    <div class="stat" style="--c:var(--amber)"><div class="sn">2</div><div class="sl">Complete QA systems built from scratch</div><div class="sx">In under a year, on two different stacks</div></div>
+    <div class="stat" style="--c:var(--purple)"><div class="sn">72%</div><div class="sl">Of tickets verified the same day they reach QA</div><div class="sx">91.5% within 24 hours · median 2 hours in QA<sup><a href="#n-tput">4</a></sup></div></div>
+  </div>
+
+  <div class="dg">
+    <div class="dc">
+      <div class="dct">Frankly tests: automated vs manual</div>
+      <div class="dcs">4,691 live tests, 3 Dec 2026</div>
+      <div class="donut-w">
+        <svg width="120" height="120" viewBox="0 0 120 120" role="img" aria-label="4,645 automated tests, 46 manual">
+          <circle cx="60" cy="60" r="46" fill="none" stroke="var(--card2)" stroke-width="16"/>
+          <circle cx="60" cy="60" r="46" fill="none" stroke="var(--ch1)" stroke-width="16" stroke-dasharray="284.2 4.8" transform="rotate(-90 60 60)" data-tip="Automated: 4,645 tests (99.0%)"/>
+          <circle cx="60" cy="60" r="46" fill="none" stroke="var(--ch2)" stroke-width="16" stroke-dasharray="2.8 286.2" stroke-dashoffset="-286.2" transform="rotate(-90 60 60)" data-tip="Manual: 46 tests (1.0%), external integrations"/>
+          <text x="60" y="58" text-anchor="middle" font-size="22" font-weight="800" fill="var(--bright)">99%</text>
+          <text x="60" y="76" text-anchor="middle" font-size="10" fill="var(--dim)">automated</text>
+        </svg>
+        <div class="lg">
+          <div><i style="background:var(--ch1)"></i><span><b>4,645</b> automated</span></div>
+          <div><i style="background:var(--ch2)"></i><span><b>46</b> manual: external integrations, planned for automation</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="dc">
+      <div class="dct">How fast tickets clear QA</div>
+      <div class="dcs">Tickets leaving Test Verification<sup><a href="#n-tput">4</a></sup></div>
+      <div class="sbar" role="img" aria-label="72% same day, 19.5% within 24 hours, 8.5% later">
+        <span style="width:72%;background:var(--sq1)" data-tip="Same day: 72%"></span>
+        <span style="width:19.5%;background:var(--sq2)" data-tip="Next day, within 24 hours: 19.5%"></span>
+        <span style="width:8.5%;background:var(--sq3)" data-tip="Longer than 24 hours: 8.5%"></span>
+      </div>
+      <div class="lg">
+        <div><i style="background:var(--sq1)"></i><span><b>72%</b> verified the same day they arrive</span></div>
+        <div><i style="background:var(--sq2)"></i><span><b>19.5%</b> later, but within 24 hours (91.5% in total)</span></div>
+        <div><i style="background:var(--sq3)"></i><span><b>8.5%</b> took longer than 24 hours</span></div>
+      </div>
+      <div class="dcs" style="margin:12px 0 0">Median wait in QA: <b style="color:var(--bright)">2 hours</b></div>
+    </div>
+  </div>
+
+  <div class="cards c3">
+    <div class="card"><div class="ct">Where it started</div><div class="cd">An innovation team building add-on features for Function Point, with no QA process, tests or documentation, and outside the scope of Function Point's QA.</div></div>
+    <div class="card"><div class="ct">What exists now</div><div class="cd">A documented QA system handed over to Function Point's QA, a second QA system for Frankly, and an AI-powered acceleration system that I run and oversee every day.</div></div>
+    <div class="card"><div class="ct">What's next</div><div class="cd">FunctionFox has no QA today. From 2027 I'll take it on together with Function Point's QA engineer.</div></div>
+  </div>
+  <div class="next"><a onclick="nav('impact')">Business impact →</a></div>
+</section>
+
+<!-- ═══ BUSINESS IMPACT ═══ -->
+<section id="impact">
+  <div class="badge">◆ Business Impact</div>
+  <h1>What the work has meant in practice.</h1>
+  <div class="sum">Six outcomes. The Frankly figures come from the code repositories, the issue tracker and the test suite, as of 3 December 2026. Caveats are kept next to the numbers they qualify.</div>
+
+  <div class="impg">
+    <div class="imp" style="--c:var(--green)">
+      <div class="imp-k">Headcount</div>
+      <div class="imp-n">QA for FunctionFox, without a new hire</div>
+      <div class="imp-d">FunctionFox currently has no QA. From 2027, Function Point's QA engineer and I will take it on together, using the methods I developed on Frankly. That avoids the cost of a full-time QA hire for FunctionFox.</div>
+    </div>
+    <div class="imp" style="--c:var(--accent)">
+      <div class="imp-k">Output from one QA lead</div>
+      <div class="imp-n">4,376 <small>QA pull requests merged</small></div>
+      <div class="imp-d">On top of the QA work, 461 pull requests went into the Frankly product itself, mostly unit-test expansion, plus seed data, CI and architecture<sup><a href="#n-prs">3</a></sup>. Altogether that's 4,691 live tests in 2,138 test files, and 2,314 tickets verified since 10 September.</div>
+    </div>
+    <div class="imp" style="--c:var(--red)">
+      <div class="imp-k">Customer risk</div>
+      <div class="imp-n">449 bugs · 65 high priority</div>
+      <div class="imp-d">These are bugs I found and filed on Frankly, the product the company is counting on for growth. By priority: 6 P1 (critical), 59 P2, 368 P3 and 16 unset. 41 of the 65 high-priority bugs were found before launch. 348 (78%) are fixed<sup><a href="#n-bugs">2</a></sup>.</div>
+    </div>
+    <div class="imp" style="--c:var(--cyan)">
+      <div class="imp-k">Speed</div>
+      <div class="imp-n">72% <small>verified the same day they reach QA</small></div>
+      <div class="imp-d">91.5% of tickets are verified within 24 hours, and the median ticket spends 2 hours waiting on QA<sup><a href="#n-tput">4</a></sup>. Since 10 September, 2,314 tickets have cleared verification, an average of 27.5 a day (<a onclick="nav('shift')" class="lnk">see a typical shift</a>).</div>
+    </div>
+    <div class="imp" style="--c:var(--amber)">
+      <div class="imp-k">Near-full automation</div>
+      <div class="imp-n">4,645 <small>of 4,691 live tests automated</small></div>
+      <div class="imp-d">Only 46 tests are manual. They cover external integrations that can't yet be driven automatically, and the plan is to automate those too.</div>
+    </div>
+    <div class="imp" style="--c:var(--purple)">
+      <div class="imp-k">Capability built</div>
+      <div class="imp-n">2 QA systems <small>plus a knowledge transfer</small></div>
+      <div class="imp-d">I built one in Python for the innovation team and one in TypeScript for Frankly, each starting from nothing. I documented the first fully and handed it over to Function Point's QA. The AI tooling runs within fixed limits on spend and on what it can touch.</div>
+    </div>
+  </div>
+  <div class="next"><a onclick="nav('role')">My role →</a></div>
+</section>
+
+<!-- ═══ MY ROLE ═══ -->
+<section id="role">
+  <div class="badge">◉ My Role</div>
+  <h1>I'm the judgement layer. The system accelerates my work.</h1>
+  <div class="sum">The AI-powered system doesn't replace QA judgement; it carries out mine faster. I decide what gets tested and how, I check what it produces, and I correct it when it's wrong. The acceleration is necessary because Frankly's development is itself accelerated by AI, and verifying that output by hand alone wouldn't keep pace.</div>
+
+  <div class="hero-note"><div class="ct">What the system does, and what I do</div><div class="cd">The system does the repetitive volume work: drafting tests, running them, breaking the product on purpose to prove the tests, and drafting bug reports. I do the work that takes experience: setting direction, defining what "covered" and "proven" mean, reviewing results, catching what it got wrong, and deciding what goes to whom.</div></div>
+
+  <div class="cards">
+    <div class="card"><div class="ct">I direct it</div><div class="cd">I designed every agent's role, the rules it works under, the order of priorities and the proof standard. I decide each shift's focus and what's in and out of scope.</div></div>
+    <div class="card"><div class="ct">I check its work</div><div class="cd">I review what it produces, including tests, proofs, bug reports and ticket comments, and correct anything that's wrong before it counts.</div></div>
+    <div class="card"><div class="ct">I keep improving it</div><div class="cd">When I find a mistake, I fix the rule or workflow that allowed it, so it doesn't happen again. The workflow is updated and refined continuously as the product and the tooling change.</div></div>
+    <div class="card"><div class="ct">I keep it contained</div><div class="cd">It works inside limits I set. It can't merge into the product, the database is read-only to it, browser testing uses sandbox accounts only, and spend and concurrency are capped. It can't break anything that matters.</div></div>
+  </div>
+
+  <h2>Oversight in numbers</h2>
+  <div class="stats">
+    <div class="stat" style="--c:var(--accent)"><div class="sn">704</div><div class="sl">Items raised to me for a decision or access</div><div class="sx">Through the system's human queue; most resolved</div></div>
+    <div class="stat" style="--c:var(--amber)"><div class="sn">~730</div><div class="sl">Corrections logged in shift handoffs</div><div class="sx">Since 11 Nov 2026 alone<sup><a href="#n-corr">8</a></sup></div></div>
+    <div class="stat" style="--c:var(--green)"><div class="sn">80+</div><div class="sl">Changes to the agents' roles and rules, under my direction</div><div class="sx">Since 10 Sep 2026</div></div>
+  </div>
+  <p>Every one of the 461 product pull requests from my account was merged by a person, never by the tooling.</p>
+
+  <h2>Why the acceleration is needed</h2>
+  <p>Frankly's developers build with AI assistance, which means features arrive faster than traditional QA can verify them. My options were to become the bottleneck or to scale my own method. I scaled the method: the same checks I would do by hand, applied consistently at the speed the product is built.</p>
+  <div class="next"><a onclick="nav('timeline')">Timeline →</a></div>
+</section>
+
+<!-- ═══ TIMELINE ═══ -->
+<section id="timeline">
+  <div class="badge">▸ Timeline</div>
+  <h1>February 2026 to the Frankly launch, and into 2027.</h1>
+  <div class="sum">What happened, in order.</div>
+
+  <div class="tl">
+    <div class="te" style="--c:var(--dim)"><div class="td">Feb 2026 · Start</div><div class="card"><div class="ct">Hired as an analyst, placed on the innovation team</div><div class="cd">I was hired expecting to join an established QA system. The innovation team was building add-on features for Function Point. It had no QA process, no tests and no documentation, and Function Point's QA wasn't covering its work.</div></div></div>
+
+    <div class="te" style="--c:var(--green)"><div class="td">First 8 weeks · Milestone 1</div><div class="card"><div class="ct">QA system #1: designed, built, in use, 100% ticket coverage</div><div class="cd">Within 8 weeks I designed the QA system (Python, Playwright, pytest) and built it. I put it into use with entry and exit gates, CI pipelines and reporting, and reached 100% ticket coverage across the team's three epics, including work that shipped before I arrived. I documented all of it as I went.</div>
+      <div class="sep"><div class="sep-h">Innovation-team phase · separate from the Frankly figures elsewhere on this site<sup><a href="#n-inno">6</a></sup></div>
+        <div class="mini">
+          <div><b>100%</b><span>ticket coverage</span></div>
+          <div><b>76</b><span>tickets covered</span></div>
+          <div><b>148</b><span>tests: 96 automated, 52 manual</span></div>
+          <div><b>18</b><span>bugs found, 7 verified fixed</span></div>
+        </div>
+        <div class="bars">
+          <div><div class="bar-r"><span>Invoice Activity Log</span><span>54 tests</span></div><div class="bar-t"><i style="width:36%;background:var(--accent)"></i></div></div>
+          <div><div class="bar-r"><span>Expense &amp; PO Forms</span><span>62 tests</span></div><div class="bar-t"><i style="width:42%;background:var(--cyan)"></i></div></div>
+          <div><div class="bar-r"><span>Stripe Integration</span><span>32 tests</span></div><div class="bar-t"><i style="width:22%;background:var(--green)"></i></div></div>
+        </div>
+        <div class="cd" style="margin-top:8px">The run at that time had an 87% pass rate (16 tests failing). The manual tests were intentional: multi-user flows, payment-sandbox checks and visual checks.</div>
+      </div></div></div>
+
+    <div class="te" style="--c:var(--cyan)"><div class="td">Frankly announced · Handover</div><div class="card"><div class="ct">Knowledge transfer to Function Point QA</div><div class="cd">When Frankly was announced as a new product built from scratch, my team took it on. Using the documentation I had written, I helped Function Point's QA engineer bring the system I built into their suite, and showed them how to improve that suite along the way.</div></div></div>
+
+    <div class="te" style="--c:var(--accent)"><div class="td">May 2026 · New product</div><div class="card"><div class="ct">QA lead for Frankly: QA system #2</div><div class="cd">I built a second QA system from scratch on a different stack (TypeScript, Playwright). The Frankly QA repository started on 20 May 2026, and the first bug was filed on 11 June.</div></div></div>
+
+    <div class="te" style="--c:var(--purple)"><div class="td">Sep 2026 · Acceleration</div><div class="card"><div class="ct">AI-powered QA acceleration goes into daily use</div><div class="cd">AI-assisted development was producing more work than I could verify by hand, so I designed and built a system to scale my own QA method. From 10 September it worked the verification queue in bounded 90-minute shifts under my direction and review. I've refined it continuously since then.</div></div></div>
+
+    <div class="te" style="--c:var(--green)"><div class="td">16 Nov 2026 · Launch</div><div class="card"><div class="ct">Frankly ships successfully</div><div class="cd">Frankly launched with QA in daily operation. 41 of the 65 high-priority (P1 and P2) bugs I've filed were found before launch.</div></div></div>
+
+    <div class="te" style="--c:var(--accent)"><div class="td">2027 · Next</div><div class="card"><div class="ct">FunctionFox QA added to scope</div><div class="cd">FunctionFox has no QA today. Function Point's QA engineer and I will take it on together.</div></div></div>
+  </div>
+  <div class="next"><a onclick="nav('problems')">Problems solved →</a></div>
+</section>
+
+<!-- ═══ PROBLEMS SOLVED ═══ -->
+<section id="problems">
+  <div class="badge">✓ Problems Solved</div>
+  <h1>The problems, and what I did about them.</h1>
+  <div class="sum">Each entry gives the situation, the response and the result.</div>
+
+  <div class="prs">
+    <div class="pr"><div class="pr-h"><span class="pr-n">1</span><span class="pr-t">A team shipping work with no QA at all</span></div><div class="pr-g">
+      <div class="p"><b>Problem</b>The innovation team had no QA process, tests or documentation, and its work wasn't covered by Function Point's QA.</div>
+      <div class="s"><b>What I did</b>Designed and built a QA framework, process gates, CI pipelines and reporting, and documented all of it.</div>
+      <div class="r"><b>Result</b>100% ticket coverage across 3 epics within 8 weeks: 148 tests over 76 tickets.</div></div></div>
+
+    <div class="pr"><div class="pr-h"><span class="pr-n">2</span><span class="pr-t">Knowledge that could have been lost when the team changed direction</span></div><div class="pr-g">
+      <div class="p"><b>Problem</b>When the team moved to Frankly, the QA work on the Function Point add-ons needed a new owner.</div>
+      <div class="s"><b>What I did</b>Used the documentation to transfer the system to Function Point's QA engineer, and supported them while they brought it into their suite and improved it.</div>
+      <div class="r"><b>Result</b>The work carried on inside Function Point QA instead of being lost.</div></div></div>
+
+    <div class="pr"><div class="pr-h"><span class="pr-n">3</span><span class="pr-t">A new product, a new stack, and one QA person</span></div><div class="pr-g">
+      <div class="p"><b>Problem</b>Frankly was built from scratch on a different technology stack, and I was its QA lead.</div>
+      <div class="s"><b>What I did</b>Built a second QA system in TypeScript and Playwright, covering Frankly's three web apps, its API and its role-based access.</div>
+      <div class="r"><b>Result</b>4,691 live tests, only 46 of them manual.</div></div></div>
+
+    <div class="pr"><div class="pr-h"><span class="pr-n">4</span><span class="pr-t">AI-accelerated development outpacing manual verification</span></div><div class="pr-g">
+      <div class="p"><b>Problem</b>Developers working with AI produced finished tickets faster than one person could verify by hand.</div>
+      <div class="s"><b>What I did</b>Designed and built an AI-powered system that applies my QA method at that speed, with me directing it and reviewing its output.</div>
+      <div class="r"><b>Result</b>72% of tickets are verified the same day they arrive, with a median of 2 hours waiting on QA.</div></div></div>
+
+    <div class="pr"><div class="pr-h"><span class="pr-n">5</span><span class="pr-t">Automated tests that pass without proving anything</span></div><div class="pr-g">
+      <div class="p"><b>Problem</b>Fast, automated test-writing can produce tests that pass whether or not the feature works.</div>
+      <div class="s"><b>What I did</b>Set a proof standard: the product is broken on purpose, an independent check confirms the test catches it, and I review the results.</div>
+      <div class="r"><b>Result</b>3,273 recorded proofs. Tests that check nothing are rejected.</div></div></div>
+
+    <div class="pr"><div class="pr-h"><span class="pr-n">6</span><span class="pr-t">Getting found bugs to a fix</span></div><div class="pr-g">
+      <div class="p"><b>Problem</b>A high bug-finding rate is only useful if the bugs reach someone who can fix them.</div>
+      <div class="s"><b>What I did</b>Set up triage at filing: priority and route. Bugs that need no human decision go to DevAI, the AI developer agent, and its questions are answered or routed.</div>
+      <div class="r"><b>Result</b>348 of my 449 bugs fixed so far. DevAI has fixed 306 Frankly bugs.</div></div></div>
+
+    <div class="pr"><div class="pr-h"><span class="pr-n">7</span><span class="pr-t">AI tooling with open-ended cost and access</span></div><div class="pr-g">
+      <div class="p"><b>Problem</b>An agent system can run up cost or touch things it shouldn't.</div>
+      <div class="s"><b>What I did</b>Set a fixed monthly cap on live AI spend, plus agent and token limits. Browser tests use sandbox accounts only, the database is read-only, and people hold merge rights on the product.</div>
+      <div class="r"><b>Result</b>Spend and risk stay inside fixed limits.</div></div></div>
+  </div>
+  <div class="next"><a onclick="nav('how')">How it works →</a></div>
+</section>
+
+<!-- ═══ HOW IT WORKS ═══ -->
+<section id="how">
+  <div class="badge">⟳ How It Works</div>
+  <h1>How I verify a ticket.</h1>
+  <div class="sum">I work the Test Verification column in 90-minute shifts, using specialised AI agents whose roles and rules I wrote. <strong>For every ticket a developer finishes, the work follows five steps:</strong></div>
+
+  <div class="flow" role="tablist" aria-label="Verification steps">
+    <button class="fs sel" data-st="0" role="tab"><span class="fn2">1</span><span class="ft">Read the acceptance criteria</span></button>
+    <button class="fs" data-st="1" role="tab"><span class="fn2">2</span><span class="ft">Write a test for each</span></button>
+    <button class="fs" data-st="2" role="tab"><span class="fn2">3</span><span class="ft">Break the product on purpose</span></button>
+    <button class="fs" data-st="3" role="tab"><span class="fn2">4</span><span class="ft">Independent proof check</span></button>
+    <button class="fs" data-st="4" role="tab"><span class="fn2">5</span><span class="ft">Move the ticket on</span></button>
+  </div>
+  <div class="fdp" id="fdp" aria-live="polite"></div>
+  <p>When the work turns up broken behaviour, a bug is filed with enough detail for DevAI, the AI developer agent, to fix it. Throughout, I set the direction, review the output and make the calls that need judgement.</p>
+
+  <details class="how">
+    <summary>How it works: the agent roles</summary>
+    <div class="hb">
+      <p style="margin-top:14px">Each agent is a Claude Code agent with a written role and rules that I authored and maintain.</p>
+      <div class="tw"><table>
+        <thead><tr><th>Agent</th><th>Job</th></tr></thead>
+        <tbody>
+          <tr><td>Foreman</td><td>Orchestrator. Breaks the column into per-AC work items, dispatches the other agents, settles their disagreements, keeps the ledgers and hands off to the next shift. It never writes product code and never touches Jira directly.</td></tr>
+          <tr><td>Triage</td><td>Re-reads the Jira column fresh every shift and never trusts a stored list. Checks every ticket against the board key for key, pulls ACs verbatim, and runs a dual search for existing coverage: the ticket key plus a behaviour scan of the Playwright test list.</td></tr>
+          <tr><td>Scout</td><td>Reads CI each morning from three sources: the staging nightly, the product unit-test nightly and the DevAI QA agent. Attributes each failure as test-side, environment-wide, infrastructure, or a real product regression.</td></tr>
+          <tr><td>Intake</td><td>Takes the scout's candidates and decides for each: real bug (bug brief), a test that needs repair, a duplicate of an open bug, or a flake. Never files on the scout's word alone.</td></tr>
+          <tr><td>Author</td><td>Writes Playwright tests with the acceptance criterion as the unit, opens PRs, and runs the review-response loop with the AI code reviewer.</td></tr>
+          <tr><td>Runner</td><td>Runs suites and <strong>mutation proofs</strong>: changes one product line, shows the test goes red, reverts, and proves the tree is byte-identical to before.</td></tr>
+          <tr><td>Inspector</td><td>Scores every proof in cold context (no memory of how the test was written) against a six-class taxonomy. Only a "real red" counts as proof.</td></tr>
+          <tr><td>Scribe</td><td>The only agent that writes to Jira: comments, labels, transitions and bug filing. Comments are first person, short and plain, one per ticket, edited rather than appended.</td></tr>
+          <tr><td>Tester</td><td>Drives a real Chrome browser for manual cases a script can't do well: vendor sandbox round-trips (Xero, QuickBooks, Braintree), consent screens and invite emails. Sandbox accounts only.</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+  </details>
+
+  <h2>The rules I built in</h2>
+  <p>These rules make sure every result is checked, traceable and clear about what it doesn't cover.</p>
+  <div class="cards">
+    <div class="card"><div class="ct">The acceptance criterion is the unit of work</div><div class="cd">The unit is the criterion, not the ticket or the pull request. Each criterion is either covered or explicitly listed as not covered. Nothing is dropped silently.</div></div>
+    <div class="card"><div class="ct">Proof, not assertion</div><div class="cd">A test counts only after it has been shown to fail when the behaviour it guards is broken.</div></div>
+    <div class="card"><div class="ct">Strict priority order</div><div class="cd">Every shift: (1) get tickets out of Test Verification, (2) fix nightly failures, (3) expand critical coverage, (4) expand toward full coverage.</div></div>
+    <div class="card"><div class="ct">Judgement stays with people</div><div class="cd">Decisions that need judgement or access come to me. Product questions go on the ticket to the product owner, engineering questions to the engineering lead, and infrastructure questions to the infrastructure lead.</div></div>
+  </div>
+
+  <details class="how">
+    <summary>How it works: engineering rules and tooling</summary>
+    <div class="hb">
+      <ul class="plain" style="margin-top:14px">
+        <li><strong>Two AI code-review rounds per PR, then merge.</strong> High-severity findings always block. Leftover medium findings become recorded debt.</li>
+        <li><strong>Evidence ledger.</strong> Every fact an agent relies on is saved with the git sha it was derived from, and re-checked when that code moves. Every handoff states the facts that turned out wrong, including facts given by a human.</li>
+        <li><strong>Blocker discipline.</strong> Before any agent may say "blocked", it runs a mandatory checklist: re-check the blocker, look for an existing identity or test lane that already satisfies it, and if it is buildable, build it.</li>
+        <li><strong>Human queue.</strong> A numbered <code>HUMAN</code> queue holds what needs my decision or access (secrets, AWS and Clerk).</li>
+        <li><strong>Shifts.</strong> 90-minute bounded passes, run visibly in chat where I follow and steer them. Each ends with a written handoff the next pass starts from: what stopped where, an exit board for every ticket, the human queue and the ordered work queue.</li>
+      </ul>
+      <h3>Tooling</h3>
+      <p>TypeScript and Playwright Test against Frankly's three Next.js apps, the Hono and tRPC API, and Postgres (read-only). Clerk test identities run per role lane (Admin, Manager, Viewer, staff). Tests report to Testomat.io.</p>
+    </div>
+  </details>
+  <div class="next"><a onclick="nav('ci')">CI &amp; testing →</a></div>
+</section>
+
+<!-- ═══ CI & TESTING ═══ -->
+<section id="ci">
+  <div class="badge">⚙ CI &amp; Testing</div>
+  <h1>Continuous integration and testing infrastructure.</h1>
+  <div class="sum">Tests are only useful if they run reliably and their failures are trusted. Alongside the tests themselves, I built and maintain the pipelines that run them, and I keep them healthy as the product changes.</div>
+  <div class="stats">
+    <div class="stat" style="--c:var(--accent)"><div class="sn">13</div><div class="sl">CI workflows I built for the QA repo</div><div class="sx">9 active today; 4 early ones retired</div></div>
+    <div class="stat" style="--c:var(--cyan)"><div class="sn">9,600+</div><div class="sl">CI runs since 20 May 2026</div><div class="sx">A minimum<sup><a href="#n-ci">9</a></sup></div></div>
+    <div class="stat" style="--c:var(--green)"><div class="sn">~91</div><div class="sl">CI improvements merged</div><div class="sx">79 in the QA repo, 12 in the product repo</div></div>
+  </div>
+
+  <h2>The test layers</h2>
+  <p style="font-size:13px;color:var(--dim)">Select a layer for details.</p>
+  <div class="pw">
+    <div class="ps">
+      <svg viewBox="0 0 380 300" role="group" aria-label="Frankly test layers">
+        <g data-pl="ai" tabindex="0" role="button" aria-label="AI canary layer"><polygon points="190,8 232,72 148,72" fill="var(--ch4)"/><text x="190" y="56" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">AI</text></g>
+        <g data-pl="man" tabindex="0" role="button" aria-label="Manual layer"><polygon points="146,76 234,76 268,128 112,128" fill="var(--ch2)"/><text x="190" y="107" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">Manual · 46</text></g>
+        <g data-pl="e2e" tabindex="0" role="button" aria-label="Automated end-to-end and API layer"><polygon points="110,132 270,132 320,208 60,208" fill="var(--ch1)"/><text x="190" y="166" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">Automated E2E &amp; API</text><text x="190" y="186" text-anchor="middle" font-size="12" fill="#fff">4,645 tests</text></g>
+        <g data-pl="unit" tabindex="0" role="button" aria-label="Product unit test layer"><polygon points="58,212 322,212 376,292 4,292" fill="var(--ch3)"/><text x="190" y="248" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">Product unit tests</text><text x="190" y="268" text-anchor="middle" font-size="12" fill="#fff">~355–370 of my PRs expand them</text></g>
+      </svg>
+    </div>
+    <div class="pi" id="pi" aria-live="polite"></div>
+  </div>
+
+  <h2>Pipelines</h2>
+  <div class="cards">
+    <div class="card"><div class="ct">Daily regression on staging</div><div class="cd">A GitHub Actions nightly runs the Frankly suite against staging as three parallel jobs: parallel tests, serial tests, and a separate job for tests limited by vendor rate limits, so they can't cause false failures elsewhere.</div></div>
+    <div class="card"><div class="ct">Smoke on every deploy, checks on every PR</div><div class="cd">A smoke run follows each staging deploy, and pull requests get automated checks. A weekly live AI canary watches the product's AI features, and a weekly hygiene job keeps the suite clean.</div></div>
+    <div class="card"><div class="ct">Changes to the product's own pipeline</div><div class="cd">In the product repo I added a guard that holds staging deploys while the QA nightly runs. I also made pull-request preview links flow to the QA repo, and set up publishing of the code packages the QA suite builds against.</div></div>
+    <div class="card"><div class="ct">Role-based test lanes</div><div class="cd">Tests run across 114 Playwright projects (lanes), each a different role or setup (Admin, Manager, Viewer, staff and narrower permission lanes), so permissions are tested as each real user type experiences them.</div></div>
+    <div class="card"><div class="ct">Every failure attributed</div><div class="cd">Every morning, failures from three CI sources are each attributed: a test that needs updating, an environment or infrastructure issue, a flake, or a real product regression. Only real regressions become bugs.</div></div>
+    <div class="card"><div class="ct">Gated QA changes</div><div class="cd">Every QA pull request goes through two AI code-review rounds before merge, with high-severity findings blocking, and must be green on staging after merge.</div></div>
+    <div class="card"><div class="ct">Product unit tests</div><div class="cd">Beyond the QA suite, I contribute directly to the product's own unit tests. Roughly 355 to 370 of my 461 merged product pull requests expand them.</div></div>
+    <div class="card"><div class="ct">Production checks, next</div><div class="cd">A read-only, guarded production check is built (24 Nov 2026) and is being brought into regular use. All scheduled runs currently target staging.</div></div>
+  </div>
+  <p style="font-size:12.5px;color:var(--dim)">On the innovation team, CI followed the same principles: smoke tests on every pull request, targeted tests per ticket and full regression before release, with reporting and trend history.</p>
+  <div class="next"><a onclick="nav('numbers')">Impact numbers →</a></div>
+</section>
+
+<!-- ═══ IMPACT NUMBERS ═══ -->
+<section id="numbers">
+  <div class="badge">▦ Impact Numbers</div>
+  <h1>The full numbers, with their caveats.</h1>
+  <div class="sum">All figures are for Frankly as of 3 December 2026, from GitHub search, Jira queries, the repository and the test suite. Figures from the earlier innovation-team phase are kept separate on the <a onclick="nav('timeline')" class="lnk">timeline</a>.</div>
+
+  <h2>Tests</h2>
+  <div class="mrs">
+    <div class="mr"><b>4,691</b><span class="ml">Live Frankly tests</span><span class="mn">4,645 automated, 46 manual. The manual tests cover external integrations, which are planned for automation.<sup><a href="#n-count">1</a></sup></span></div>
+    <div class="mr"><b>2,138</b><span class="ml">Playwright spec (test) files</span><span class="mn">On the QA repo's development branch. Each file holds one or more tests.</span></div>
+    <div class="mr"><b>~4,808</b><span class="ml">Test executions listed across 114 Playwright projects (lanes)</span><span class="mn">Not a count of unique tests. A test counts once for each lane it runs in, plus auth-setup entries.<sup><a href="#n-tests">5</a></sup></span></div>
+  </div>
+
+  <h2>Pull requests</h2>
+  <div class="dc" style="margin-bottom:12px">
+    <div class="dct">QA pull requests merged per day</div>
+    <div class="dcs">Average per day in each period. Total merged in the period shown underneath.</div>
+    <div class="bc" role="img" aria-label="4.3 per day from 20 May to 9 Sep; 33.3 per day from 10 Sep to 31 Oct; 65.4 per day from 1 Nov to 3 Dec">
+      <div class="col"><div class="v">4.3<small>487 merged</small></div><div class="bar" style="height:5.1%" data-tip="20 May – 9 Sep (113 days): 487 merged, 4.3 a day"></div></div>
+      <div class="col"><div class="v">33.3<small>1,730 merged</small></div><div class="bar" style="height:39.7%" data-tip="10 Sep – 31 Oct (52 days): 1,730 merged, 33.3 a day"></div></div>
+      <div class="col"><div class="v">65.4<small>2,159 merged</small></div><div class="bar" style="height:78%" data-tip="1 Nov – 3 Dec (33 days): 2,159 merged, 65.4 a day"></div></div>
+    </div>
+    <div class="bcl"><span>20 May – 9 Sep<br>Building the suite</span><span>10 Sep – 31 Oct<br>Acceleration in daily use</span><span>1 Nov – 3 Dec<br>Launch period</span></div>
+  </div>
+  <div class="mrs">
+    <div class="mr"><b>4,376 <small>of 4,396</small></b><span class="ml">QA repo (Studio_QA) pull requests merged, all time</span><span class="mn">Since the repo started on 20 May 2026. 4,396 opened.</span></div>
+    <div class="mr"><b>3,889</b><span class="ml">QA pull requests merged since 10 September 2026</span><span class="mn">Since AI acceleration went into daily use.</span></div>
+    <div class="mr"><b>2,159</b><span class="ml">QA pull requests merged since 1 November 2026</span><span class="mn"></span></div>
+    <div class="mr"><b>461 <small>of 470</small></b><span class="ml">Frankly product pull requests merged from my account</span><span class="mn">470 opened, 2 still open, 7 closed. Roughly: 355–370 unit-test expansion, ~72 seed data, ~13 CI, ~9 architecture and product code, and at least 6 unit-test fixes.<sup><a href="#n-prs">3</a></sup></span></div>
+    <div class="mr"><b>4,945 <small>of 5,366</small></b><span class="ml">Frankly product repo, all authors, for scale</span><span class="mn">Total pull requests opened and merged by everyone.</span></div>
+  </div>
+
+  <h2>Bugs found</h2>
+  <div class="dg" style="margin-bottom:12px">
+    <div class="dc">
+      <div class="dct">449 bugs by priority</div>
+      <div class="dcs">Bugs I've filed on Frankly since 11 June 2026</div>
+      <div class="hb2">
+        <span class="k">P1 critical</span><div class="t"><i style="width:1.6%;background:var(--rd1);min-width:4px" data-tip="P1 (critical): 6"></i></div><span class="n">6</span>
+        <span class="k">P2</span><div class="t"><i style="width:16%;background:var(--rd1)" data-tip="P2: 59"></i></div><span class="n">59</span>
+        <span class="k">P3</span><div class="t"><i style="width:100%;background:var(--rd2)" data-tip="P3: 368"></i></div><span class="n">368</span>
+        <span class="k">Unset</span><div class="t"><i style="width:4.3%;background:var(--sq3)" data-tip="Priority not set: 16"></i></div><span class="n">16</span>
+      </div>
+    </div>
+    <div class="dc">
+      <div class="dct">High-priority bugs vs launch</div>
+      <div class="dcs">65 P1 + P2 bugs, split at 16 Nov 2026<sup><a href="#n-launch">10</a></sup></div>
+      <div class="sbar" role="img" aria-label="41 before launch, 24 after">
+        <span style="width:63.1%;background:var(--rd1)" data-tip="Found before launch: 41"></span>
+        <span style="width:36.9%;background:var(--rd2)" data-tip="Found since launch: 24"></span>
+      </div>
+      <div class="lg">
+        <div><i style="background:var(--rd1)"></i><span><b>41</b> found before launch</span></div>
+        <div><i style="background:var(--rd2)"></i><span><b>24</b> found since launch</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="mrs">
+    <div class="mr"><b>449</b><span class="ml">Frankly bugs I've filed</span><span class="mn">Since 11 June 2026.<sup><a href="#n-bugs">2</a></sup></span></div>
+    <div class="mr"><b>65 <small>P1 + P2</small></b><span class="ml">High priority: 6 P1 (critical) · 59 P2</span><span class="mn">Plus 368 P3 and 16 unset.</span></div>
+    <div class="mr"><b>41 <small>of 65</small></b><span class="ml">High-priority bugs found before launch</span><span class="mn">P1 + P2 bugs I filed before 16 Nov 2026; 24 since.<sup><a href="#n-launch">10</a></sup></span></div>
+    <div class="mr"><b>348 <small>78%</small></b><span class="ml">Fixed (Done)</span><span class="mn">99 in progress, 2 to do.</span></div>
+    <div class="mr"><b>306</b><span class="ml">Frankly bugs fixed by DevAI, the AI developer agent</span><span class="mn">Counted across all Frankly bugs, not only mine.<sup><a href="#n-devai">11</a></sup></span></div>
+    <div class="mr"><b>209</b><span class="ml">Filed since 1 November 2026</span><span class="mn">43 in the last 7 days.</span></div>
+  </div>
+
+  <h2>Verification work</h2>
+  <div class="mrs">
+    <div class="mr"><b>796</b><span class="ml">Tickets labelled <code>qa-verified</code> (fully covered)</span><span class="mn">Project-wide, any status.<sup><a href="#n-labels">7</a></sup></span></div>
+    <div class="mr"><b>989</b><span class="ml">Tickets labelled <code>qa-mutation-proved</code></span><span class="mn"></span></div>
+    <div class="mr"><b>1,533</b><span class="ml">Tickets labelled <code>qa-unit-test-backed</code></span><span class="mn"></span></div>
+    <div class="mr"><b>461</b><span class="ml">Tickets labelled <code>qa-partial</code></span><span class="mn">Exited with the uncovered remainder quoted on the ticket.</span></div>
+    <div class="mr"><b>2,314</b><span class="ml">Unique tickets verified since 10 September 2026</span><span class="mn">An average of 27.5 a day. Over the last 30 days: 670 tickets, 22.3 a day on average, median 13.<sup><a href="#n-tput">4</a></sup></span></div>
+    <div class="mr"><b>72%</b><span class="ml">Verified the same day they reach QA</span><span class="mn">91.5% within 24 hours. Median time waiting on QA: 2.0 hours.<sup><a href="#n-tput">4</a></sup></span></div>
+    <div class="mr"><b>3,273</b><span class="ml">Mutation-proof transcripts recorded</span><span class="mn">Each is a recorded proof that a test catches a deliberate break.</span></div>
+    <div class="mr"><b>4,411</b><span class="ml">Independent inspector verdicts</span><span class="mn">Independent checks of those proofs.</span></div>
+    <div class="mr"><b>1,353</b><span class="ml">Bounded 90-minute shifts</span><span class="mn">1,400 written handoffs since 17 September 2026.</span></div>
+  </div>
+  <div class="next"><a onclick="nav('inside')">Inside the system →</a></div>
+</section>
+
+<!-- ═══ INSIDE THE SYSTEM ═══ -->
+<section id="inside">
+  <div class="badge">◈ Inside the System</div>
+  <h1>Four mechanisms in detail.</h1>
+  <div class="sum">How bugs get fixed, how a test proves itself, when a ticket may leave QA, and how cost and risk are contained.</div>
+
+  <h2>1. The DevAI loop: from bug to fix</h2>
+  <p>Every bug I file is triaged at filing: it gets a priority and a route. Bugs that need no human decision go to DevAI, the AI developer agent, which fixes them. When DevAI has a question, it's answered from the acceptance criteria, the code or the recorded evidence, or routed to the right person. <strong>DevAI has fixed 306 Frankly bugs so far.</strong><sup><a href="#n-devai">11</a></sup></p>
+  <details class="how">
+    <summary>How it works</summary>
+    <div class="hb"><ul class="plain" style="margin-top:14px">
+      <li>Priority P1, P2 or P3 is set at filing, along with a route.</li>
+      <li>If no human decision is needed, the bug is labelled <code>devai</code> and the DevAI developer agent picks it up.</li>
+      <li>DevAI's questions are answered from the AC, code or evidence ledger, or routed on the ticket to the product owner or engineering lead.</li>
+    </ul></div>
+  </details>
+
+  <h2>2. Proof taxonomy: why "the test passed" isn't enough</h2>
+  <p>A passing test tells you little unless you know it would fail if the feature broke. So the feature is broken on purpose, and an independent inspector sorts the result into one of six classes. Only one class counts as proof.</p>
+  <div class="pc">
+    <div class="pcx ok"><div class="ct"><span class="lbl" style="background:var(--green);color:#fff">Counts</span>Real red</div><div class="cd">The test failed because the behaviour it guards was broken. This is the only class accepted as proof.</div></div>
+    <div class="pcx"><div class="ct">Harness red</div><div class="cd">The test failed for a reason unrelated to the behaviour, such as setup or test plumbing. It proves nothing.</div></div>
+    <div class="pcx"><div class="ct">Unserved mutation</div><div class="cd">The code was changed on disk, but the running server never picked up the change. Neither a pass nor a fail says anything about the break.</div></div>
+    <div class="pcx"><div class="ct">Page-killing mutation</div><div class="cd">The break crashed the whole page, so any test would fail. It doesn't show this test guards this behaviour.</div></div>
+    <div class="pcx"><div class="ct">Teaching green</div><div class="cd">The test passed and revealed a true fact about the product that wasn't known or was wrongly documented. The pass is real, and its value is the fact it surfaced, but it isn't proof.</div></div>
+    <div class="pcx"><div class="ct">Vacuous green</div><div class="cd">The test passes whether or not the feature works. These are caught and rejected.</div></div>
+  </div>
+
+  <h2>3. Exit tiers: when a ticket may leave QA</h2>
+  <p>A ticket leaves QA when its critical acceptance criteria are covered and proven. Anything not yet covered is written on the ticket. The label on each ticket says which tier it exited at.</p>
+  <div class="cards c3">
+    <div class="card" style="border-top:3px solid var(--green)"><div class="ct"><code>qa-verified</code></div><div class="cd"><strong>Full coverage.</strong> Every acceptance criterion is covered. <strong>796 tickets.</strong></div></div>
+    <div class="card" style="border-top:3px solid var(--amber)"><div class="ct"><code>qa-partial</code></div><div class="cd"><strong>Critical criteria covered and proven.</strong> The uncovered remainder is quoted in the ticket comment. <strong>461 tickets.</strong></div></div>
+    <div class="card" style="border-top:3px solid var(--cyan)"><div class="ct"><code>qa-unit-test-backed</code></div><div class="cd"><strong>Server-only logic</strong> exits on the developer's own unit test, but only after it's been graded against every criterion and the product has been broken to show the unit test fail. <strong>1,533 tickets.</strong></div></div>
+  </div>
+  <p style="font-size:12.5px;color:var(--dim)">A separate label, <code>qa-mutation-proved</code>, marks tickets with a recorded break-it proof: 989 tickets. Label counts are project-wide and include tickets in any status.</p>
+
+  <h2>4. Cost and safety controls</h2>
+  <p>The AI tooling runs inside limits I set: on spend, on scale and on what it can touch.</p>
+  <div class="cards">
+    <div class="card"><div class="ct">Spend</div><div class="cd">A fixed monthly cap on live AI spend, and a token and tool-call cap on every task.</div></div>
+    <div class="card"><div class="ct">Scale</div><div class="cd">At most 4 agents at once, of which at most 2 write tests.</div></div>
+    <div class="card"><div class="ct">What it can touch</div><div class="cd">Browser testing uses vendor sandbox accounts only. The database is read-only to the tooling.</div></div>
+    <div class="card"><div class="ct">Who decides</div><div class="cd">People hold merge rights on the product repository. Secrets, access and judgement calls stay with me.</div></div>
+  </div>
+  <div class="next"><a onclick="nav('shift')">A typical shift →</a></div>
+</section>
+
+<!-- ═══ TYPICAL SHIFT ═══ -->
+<section id="shift">
+  <div class="badge">◷ A Typical Shift</div>
+  <h1>One 90-minute shift.</h1>
+  <div class="sub">3 December 2026 · about 90 minutes</div>
+  <div class="sum">What one bounded shift produced, from 1,353 shifts since September.</div>
+  <div class="stats">
+    <div class="stat" style="--c:var(--green)"><div class="sn">3 / 3</div><div class="sl">New tickets verified the same shift</div><div class="sx">Each with a proven break-it test</div></div>
+    <div class="stat" style="--c:var(--accent)"><div class="sn">6</div><div class="sl">QA pull requests merged</div><div class="sx">Each passed AI review, green on staging</div></div>
+    <div class="stat" style="--c:var(--amber)"><div class="sn">16</div><div class="sl">Nightly failures attributed</div><div class="sx">No false bug reports</div></div>
+  </div>
+  <div class="cards">
+    <div class="card"><div class="ct">Verification</div><div class="cd">3 new tickets arrived in Test Verification. All 3 were verified and moved on the same shift, each with a proven break-it test.</div></div>
+    <div class="card"><div class="ct">Pull requests</div><div class="cd">6 QA pull requests merged: nightly repairs, a new isolated nightly job and a fix for a timing race in the test harness. Each passed AI review and was green on staging after merge.</div></div>
+    <div class="card"><div class="ct">Nightly failures</div><div class="cd">16 failures were attributed. 12 were tests that needed updating after deliberate product changes, or had a test-side race. 1 was a duplicate of a known bug, 1 was a flake, and 2 need a repro. No false bug reports.</div></div>
+    <div class="card"><div class="ct">Developer questions</div><div class="cd">5 new questions from DevAI were checked. 3 were routed to the product owner and 2 were already with the engineering lead.</div></div>
+  </div>
+  <div class="next"><a onclick="nav('roadmap')">Roadmap →</a></div>
+</section>
+
+<!-- ═══ ROADMAP ═══ -->
+<section id="roadmap">
+  <div class="badge">→ Roadmap</div>
+  <h1>What comes next.</h1>
+  <div class="sum">Broader Frankly coverage, FunctionFox from 2027, and continued work on the method itself.</div>
+  <div class="rmg">
+    <div class="rm" style="--c:var(--accent)"><div class="rmp">Now · ongoing</div><div class="rmt">Frankly toward full coverage</div><ul class="plain"><li>Keep the verification queue cleared each shift</li><li>Expand critical coverage first, then toward full coverage</li><li>Automate the remaining 46 manual integration tests</li><li>Keep refining the workflow and its rules</li></ul></div>
+    <div class="rm" style="--c:var(--green)"><div class="rmp">2027</div><div class="rmt">FunctionFox QA</div><ul class="plain"><li>FunctionFox has no QA today</li><li>Take it on together with Function Point's QA engineer</li><li>Apply the methods developed on Frankly</li><li>No dedicated new QA hire</li></ul></div>
+    <div class="rm" style="--c:var(--purple)"><div class="rmp">Continuing</div><div class="rmt">Deeper quality work</div><ul class="plain"><li>AI output validation</li><li>Accessibility</li><li>Performance</li><li>Security</li><li>Production checks, now built, brought into regular use</li></ul></div>
+  </div>
+  <div class="next"><a onclick="nav('method')">Methodology →</a></div>
+</section>
+
+<!-- ═══ METHODOLOGY ═══ -->
+<section id="method">
+  <div class="badge">¶ Methodology</div>
+  <h1>Accuracy notes.</h1>
+  <div class="sum">Frankly figures are as of 3 December 2026. Each comes from GitHub search, a Jira query, the repository or the test suite. Approximate figures are marked, and no caveated number has been rounded into a cleaner claim.</div>
+  <ol class="fn">
+    <li id="n-count"><strong>4,691 live tests</strong> (4,645 automated, 46 manual) come from the test-management system (Testomat.io). Its raw record count is 4,867, which includes 176 "detached" records for tests since deleted or renamed in code. These are excluded. This count is different from the 2,138 spec files (each file holds several tests) and the ~4,808 lane executions.</li>
+    <li id="n-bugs"><strong>Bugs filed</strong> counts bugs whose reporter is my account, including those drafted with the acceleration tooling and filed under my review.</li>
+    <li id="n-prs"><strong>Product pull requests from my account</strong> include work I produced with the acceleration tooling under my direction. Every one was merged by a person. The type breakdown is approximate, based on title keywords. Unit-test fixes are probably undercounted, because repairs are often titled like new tests.</li>
+    <li id="n-tput"><strong>Throughput</strong> counts unique tickets leaving the Test Verification column, from Jira. It was cross-checked against 972 column snapshots, and the two agree within 0.3%. Daily data starts on 16 Oct, so there's no median for the full period since 10 Sep. Snapshots are taken about every 1.5 hours, so time in the column is slightly understated.</li>
+    <li id="n-tests"><strong>~4,808</strong> counts test-list entries across lanes, not unique tests. A test that runs in several lanes is counted once per lane.</li>
+    <li id="n-inno"><strong>Innovation-team figures</strong> (148 tests, 76 tickets, 18 bugs, 87% pass rate) come from the earlier Python framework and are shown separately on the timeline. They aren't included in any Frankly figure.</li>
+    <li id="n-labels"><strong>Label counts</strong> (<code>qa-verified</code>, <code>qa-partial</code>, <code>qa-unit-test-backed</code>, <code>qa-mutation-proved</code>) are project-wide and include tickets in any status.</li>
+    <li id="n-corr"><strong>~730 corrections</strong> are facts logged as wrong in shift handoffs since 11 Nov 2026, each found and fixed before being relied on. Earlier shifts aren't counted.</li>
+    <li id="n-ci"><strong>9,600+ CI runs</strong> is a minimum. GitHub reports no runs for 1–10 November, which looks like a gap in GitHub's data. 3 of the 13 workflows were co-edited by the R&amp;D director.</li>
+    <li id="n-launch"><strong>Before and after launch</strong> splits bugs by creation date at 16 November 2026, the Frankly launch date.</li>
+    <li id="n-devai"><strong>306 bugs fixed by DevAI</strong> are Frankly bugs marked Done that were either labelled for DevAI (231 of 420) or ever assigned to it (280 of 477), with overlaps counted once. It covers all reporters, not only bugs I filed.</li>
+  </ol>
+</section>
+
+</main>
+
+<script>
+function setThemeBtns(isLight){document.querySelectorAll('[data-theme-btn]').forEach(b=>b.textContent=isLight?'☾':'☀');}
+function toggleTheme(){
+  document.body.classList.toggle('light');
+  const isLight=document.body.classList.contains('light');
+  setThemeBtns(isLight);
+  document.querySelector('meta[name="color-scheme"]').content=isLight?'light':'dark';
+  try{localStorage.setItem('qa-strategy-theme',isLight?'light':'dark');}catch(e){}
+}
+try{if(localStorage.getItem('qa-strategy-theme')==='dark'){document.body.classList.remove('light');document.querySelector('meta[name="color-scheme"]').content='dark';}}catch(e){}
+setThemeBtns(document.body.classList.contains('light'));
+
+function toggleMenu(force){
+  const sb=document.getElementById('sidebar'),ov=document.getElementById('sbOverlay');
+  const open=typeof force==='boolean'?force:!sb.classList.contains('open');
+  sb.classList.toggle('open',open);ov.classList.toggle('open',open);
+  document.getElementById('menuBtn').textContent=open?'✕':'☰';
+}
+const ids=[...document.querySelectorAll('main section')].map(s=>s.id);
+function show(id){
+  if(!ids.includes(id))id='overview';
+  document.querySelectorAll('.nl').forEach(n=>n.classList.toggle('a',n.dataset.s===id));
+  document.querySelectorAll('main section').forEach(s=>s.classList.toggle('a',s.id===id));
+}
+function setHash(h){
+  // Works on GitHub Pages; silently skipped in sandboxed previews where history/hash changes are blocked.
+  try{if(location.hash!=='#'+h)history.pushState(null,'','#'+h);}catch(e){}
+}
+function nav(id){show(id);setHash(id);window.scrollTo(0,0);toggleMenu(false);}
+document.querySelectorAll('.nl').forEach(l=>l.addEventListener('click',e=>{e.preventDefault();nav(l.dataset.s);}));
+function showNote(h){
+  show('method');
+  document.querySelectorAll('.fn li').forEach(li=>li.classList.toggle('hl',li.id===h));
+  requestAnimationFrame(()=>document.getElementById(h).scrollIntoView({block:'center'}));
+}
+document.querySelectorAll('sup a').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();const h=a.getAttribute('href').slice(1);showNote(h);setHash(h);}));
+function route(){
+  let h='';try{h=location.hash.slice(1);}catch(e){}
+  if(h.startsWith('n-')&&document.getElementById(h)){showNote(h);}
+  else{show(h||'overview');window.scrollTo(0,0);}
+}
+// tooltips
+const tip=document.createElement('div');tip.id='tip';document.body.appendChild(tip);
+document.querySelectorAll('[data-tip]').forEach(el=>{
+  el.addEventListener('mousemove',e=>{tip.textContent=el.dataset.tip;tip.style.opacity=1;const x=Math.min(e.clientX+14,innerWidth-tip.offsetWidth-8);tip.style.left=x+'px';tip.style.top=(e.clientY+14)+'px';});
+  el.addEventListener('mouseleave',()=>{tip.style.opacity=0;});
+});
+// flow
+const FS=[
+ {s:'Every ticket a developer finishes is pulled fresh from the board, with its acceptance criteria copied word for word. Existing tests are searched first so nothing is duplicated.',m:'I decide what counts as an acceptance criterion and how to treat vague or missing ones. Product questions go to the product owner on the ticket.'},
+ {s:'An automated Playwright test is written for each acceptance criterion, as the unit of work, and opened as a pull request with two rounds of AI code review.',m:'I set the test conventions and review standard, and check that tests test what the criterion actually means, not just what the code happens to do.'},
+ {s:'One line of product code is changed to break the behaviour on purpose. The test must go red. The change is reverted, and the code is shown to be byte-identical to before.',m:'I defined this proof standard. It\'s what separates a real test from one that passes no matter what.'},
+ {s:'An inspector with no memory of how the test was written grades the proof against six classes. Only a "real red" counts.',m:'I review the verdicts and results, and correct anything that\'s wrong before it counts.'},
+ {s:'The ticket moves forward with a short QA comment and a label showing its exit tier. Anything not yet covered is written on the ticket. Bugs found are filed and routed.',m:'Comments go out in my voice and under my name, so I own what they say. Judgement calls and anything needing access come to me.'}
+];
+const fdp=document.getElementById('fdp');
+function rFS(i){fdp.innerHTML=`<div class="sys"><h4>What happens</h4><p>${FS[i].s}</p></div><div class="me"><h4>My part</h4><p>${FS[i].m}</p></div>`;}
+document.querySelectorAll('.fs').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.fs').forEach(x=>{x.classList.remove('sel');x.setAttribute('aria-selected','false');});b.classList.add('sel');b.setAttribute('aria-selected','true');rFS(+b.dataset.st);}));
+rFS(0);
+// pyramid
+const PL={
+ ai:{t:'AI canary',c:'var(--ch4)',o:'Weekly, against live AI features',n:'Weekly',d:'Frankly is an AI-native product, and AI features can degrade without any code changing. A weekly live AI canary runs against staging to catch that.'},
+ man:{t:'Manual tests',c:'var(--ch2)',o:'About 1% of the suite',n:'46 <small>tests</small>',d:'These cover external integrations that automation can\'t yet drive end to end, such as vendor sandbox round-trips, consent screens and invite emails. They\'re run in a real browser on sandbox accounts only, and are planned for automation.'},
+ e2e:{t:'Automated end-to-end & API tests',c:'var(--ch1)',o:'The QA suite I built',n:'4,645 <small>automated tests</small>',d:'Playwright tests in 2,138 spec files, written per acceptance criterion and proven by deliberately breaking the product. They run across 114 lanes covering each user role and permission setup, every night on staging, and as smoke tests after each staging deploy.'},
+ unit:{t:'Product unit tests',c:'var(--ch3)',o:'In the Frankly product repo',n:'~355–370 <small>of my PRs expand them</small>',d:'The fastest checks, living in the product code itself. Beyond the QA suite, I expand and fix the product\'s own unit tests. Server-only logic can exit QA on a developer\'s unit test, but only once it\'s been shown to fail when the product is broken.'}
+};
+const pi=document.getElementById('pi');
+function rPL(k){const d=PL[k];pi.innerHTML=`<div class="pit">${d.t}</div><div class="pio" style="color:${d.c}">${d.o}</div><div class="pin" style="color:${d.c}">${d.n}</div><div class="pid">${d.d}</div><div class="pih">Select another layer to compare.</div>`;document.querySelectorAll('.ps g').forEach(g=>g.classList.toggle('sel',g.dataset.pl===k));}
+document.querySelectorAll('.ps g').forEach(g=>{g.addEventListener('click',()=>rPL(g.dataset.pl));g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();rPL(g.dataset.pl);}});});
+rPL('e2e');
+
+window.addEventListener('hashchange',route);
+window.addEventListener('popstate',route);
+route();
+</script>
+</body>
+</html>
